@@ -437,16 +437,10 @@ Shahrad, M., Fonseca, R., Goiri, Í., Chaudhry, G., Batum, P., Cooke, J., Laurea
 
 ## 11. Group Work Division Table
 
-<!-- To update for the final report: who wrote which new section, who ran the experiment, who reviewed the data. -->
-
-| Task/Section | Assigned To | Deadline | Specific Tasks |
-|---|---|---|---|
-| Introduction | David | 2026-12-1 | Introduce serverless computing in retail integration, explain why the group selected SPAR NL, and state the agreed research question and scope. |
-| Literature Review | David | 2026-12-1 | Review relevant sources on serverless computing, event-driven integration, and cost and performance trade-offs. Explain how these sources inform the SPAR NL case study and include citations. |
-| Research Questions and Methodology | Ellie | 2026-12-1 | Define the research problem and questions. Describe the case study approach, the sources used, and how the group examined cost, performance, and operational needs. |
-| Findings & Analysis | 5.1 & 6.1 Business Problem and Azure Architecture - David<br>5.2 & 6.2 Hosting Choices and Cost–Latency Trade-offs - Hussein<br>5.3 & 6.3 Scalability and Monitoring - Ellie | 2026-12-2 | Claim each person’s task and complete it before the deadline. |
-| Conclusion | Ellie | 2026-12-2 | Use the group’s findings to answer the research question and explain what the published evidence leaves uncertain about actual costs and response times. |
-| Editing & Proofreading | Ellie and David | 2026-12-2 | Ellie: Combine the sections, smooth transitions, standardize formatting, and update the table of contents. David: Review technical claims, diagrams, and citations. Each member proofreads their own section before handing it in. |
+| Team Member | Final Project Contributions |
+|---|---|
+| David Han | Designed and deployed the Azure proof of concept, ran the benchmarks, prepared the performance and cost data, and wrote the initial report draft. |
+| Ellie Zheng | Connected the Research Assignment 2 findings to the proof of concept, verified the benchmark results, prepared the architecture diagrams, and revised the final report. |
 
 *Table 11: Work Breakdown Table*
 
