@@ -61,16 +61,18 @@
 
 **List of Figures and Tables**
 
+- Figure 1: Demo Pipeline Architecture
 - Table 1: Test Environment
 - Table 2: Configurations Compared
 - Table 3: Workload Patterns
 - Table 4: End-to-End Latency by Arrival Pattern and Configuration
-- Figure 1: End-to-End Latency over Time, Random Arrivals (flexR1, On Demand)
+- Figure 2: End-to-End Latency over Time, Random Arrivals (flexR1, On Demand)
 - Table 5: Cold-Start Latency by Idle Time
 - Table 6: Executions per Order, December 17 (8,635 Orders)
 - Table 7: Evidence for Execution Amplification
+- Figure 3: Execution Amplification: One Output Write, Several Events, Several Runs
 - Table 8: Billed Cost by Meter, December 2026 to Date (Cost Management Export)
-- Figure 2: Billed Cost of the November On-Demand Test Session
+- Figure 4: Billed Cost of the November On-Demand Test Session
 - Table 9: Projected Monthly Cost at SPAR NL’s Reported Volume (Current Pipeline Design)
 - Table 10: Summary of Findings
 - Table 11: Work Breakdown Table
@@ -106,7 +108,7 @@ The research scope can be split into two parts:
 
 #### 1.2.2 Demo Project
 
-We built a scaled-down version of SPAR NL’s batch-file pipeline. Synthetic XML orders are uploaded to an `inbound` Blob container. Azure Event Grid then notifies three Azure Functions in sequence (validate → translate → process). Each function reads from one container and writes to the next (`to-translate`, `to-process`, `to-deliver`). The SFTP and Logic App on-ramp and off-ramp stages from the case were omitted to isolate the Functions hosting decision. The code is available at https://github.com/han00163/CST8912_research.
+We built a scaled-down version of SPAR NL’s batch-file pipeline. Synthetic XML orders are uploaded to an `inbound` Blob container. Azure Event Grid then notifies three Azure Functions in sequence (validate → translate → process). Each function reads from one container and writes to the next (`to-translate`, `to-process`, `to-deliver`). The SFTP and Logic App on-ramp and off-ramp stages from the case were omitted to isolate the Functions hosting decision (see Figure 1). The code is available at https://github.com/han00163/CST8912_research.
 
 - Study the performance: end-to-end latency, cold-start duration, throughput, error and retry rate.
 - Study the cost: measure the billed cost of the tests and project a monthly cost at SPAR NL’s reported volume.
@@ -135,6 +137,12 @@ How can an event-driven, serverless retail integration platform like SPAR NL’s
 This study combines a documentary case analysis with a controlled experiment. The case analysis uses Microsoft’s official SPAR NL case study, technical documentation for Azure Integration Services (Microsoft, 2023, 2026a, 2026b, 2026c), and the peer-reviewed research on serverless architecture discussed in Section 4. The experiment measures the performance and cost of a scaled-down prototype of SPAR NL’s batch-file pipeline under different hosting configurations and workload patterns.
 
 ### 3.2 Test Environment
+
+Figure 1 shows the architecture of the demo pipeline and the monitoring used to collect the results. Table 1 lists its configuration.
+
+![](media/architecture.png)
+
+*Figure 1: Demo Pipeline Architecture*
 
 | Item | Value |
 |---|---|
@@ -263,7 +271,7 @@ The function code itself took about 0 ms; almost all latency was spent in the ha
 
 ![](media/image1.png)
 
-*Figure 1: End-to-End Latency over Time, Random Arrivals (flexR1, On Demand)*
+*Figure 2: End-to-End Latency over Time, Random Arrivals (flexR1, On Demand)*
 
 #### 5.2.2 Cold Start and Idle Time
 
@@ -308,6 +316,12 @@ All orders were delivered in every run (about 15,400 orders in total across all 
 
 Each function saved its output through the Azure Functions blob output binding, which wrote the file in several steps: an empty version first, then one or more block-list commits. Azure Storage raises a BlobCreated event for each completed write (Microsoft, n.d.-d), so each output produced several events, and each event triggered a full run of the next function. Runs triggered by the empty version failed with parse errors; runs triggered by versions that had already been replaced failed with HTTP 412. Successful runs rewrote their own output, so the duplication compounded downstream (1 → 3.7 → 15.5 runs per order). This is a property of the pipeline design (output bindings and blob-trigger chaining without idempotency checks), not of the hosting plan: the same pattern appeared in both configurations and at every load level.
 
+Figure 3 illustrates this mechanism for one output write and the resulting executions per order.
+
+![](media/amplification.png)
+
+*Figure 3: Execution Amplification: One Output Write, Several Events, Several Runs*
+
 #### 5.2.6 Measured Cost
 
 | Component | Meter(s) | CA$ | Share |
@@ -324,11 +338,11 @@ Each function saved its output through the Azure Functions blob output binding, 
 
 *Table 8: Billed Cost by Meter, December 2026 to Date (Cost Management Export)*
 
-The December figures cover the always-ready session and the on-demand runs of December 17–18 (CA$0.09 had been billed earlier in December). On-demand usage (31,340 GB-s and 167,730 executions) stayed within the Flex Consumption free grant. The cost per order was about CA$0.001, about 92% of it storage operations. The storage account is billed at hierarchical-namespace rates. The November on-demand session showed the same pattern (Figure 2): CA$6.37 in total, of which CA$6.12 was storage and CA$0.00 was compute.
+The December figures cover the always-ready session and the on-demand runs of December 17–18 (CA$0.09 had been billed earlier in December). On-demand usage (31,340 GB-s and 167,730 executions) stayed within the Flex Consumption free grant. The cost per order was about CA$0.001, about 92% of it storage operations. The storage account is billed at hierarchical-namespace rates. The November on-demand session showed the same pattern (Figure 4): CA$6.37 in total, of which CA$6.12 was storage and CA$0.00 was compute.
 
 ![](media/image2.png)
 
-*Figure 2: Billed Cost of the November On-Demand Test Session*
+*Figure 4: Billed Cost of the November On-Demand Test Session*
 
 #### 5.2.7 Projected Monthly Cost at SPAR NL’s Volume
 
